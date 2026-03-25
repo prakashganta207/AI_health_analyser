@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Health Analyzer — Genetic Risk & Lifestyle Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-icon">🧬</div>
+  <h1><span>AI</span> HEALTH ANALYZER</h1>
+  <div class="hdr-sub">GENETIC RISK &amp; LIFESTYLE PREDICTOR <span>///</span> EXPERT SYSTEM v3.0</div>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-steps">
+    <div class="sdot active" id="d1">1</div><div class="sline" id="l1"></div>
+    <div class="sdot" id="d2">2</div><div class="sline" id="l2"></div>
+    <div class="sdot" id="d3">3</div><div class="sline" id="l3"></div>
+    <div class="sdot" id="d4">4</div><div class="sline" id="l4"></div>
+    <div class="sdot" id="d5">5</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ══ STEP 1 ══ -->
+<div class="card active" id="s1"><div class="card-inner">
+  <div id="savedBadge" class="saved-badge">▸ PREV_DATA.LOADED — YOUR ANSWERS HAVE BEEN RESTORED</div>
+  <div class="ctitle">Body Measurements</div>
+  <div class="csub">Your height, weight, and age are used to calculate your BMI and set baseline risk thresholds.</div>
+  <div class="fgrid">
+    <div class="fg"><label>Age (years)</label><input type="number" id="age" placeholder="e.g. 22" min="5" max="100" oninput="calcBMI();hideErr('s1')"/></div>
+    <div class="fg"><label>Biological Sex</label>
+      <select id="sex" onchange="hideErr('s1')"><option value="">Select</option><option value="male">Male</option><option value="female">Female</option><option value="other">Prefer not to say</option></select>
+    </div>
+    <div class="fg"><label>Height (cm)</label><input type="number" id="height" placeholder="e.g. 170" min="50" max="250" oninput="calcBMI();hideErr('s1')"/></div>
+    <div class="fg"><label>Weight (kg)</label><input type="number" id="weight" placeholder="e.g. 65" min="10" max="300" oninput="calcBMI();hideErr('s1')"/></div>
+  </div>
+  <div class="bmi-box" id="bmiBox" style="display:none">
+    <div><div class="bmi-num" id="bmiVal">--</div><div class="bmi-lbl">BMI</div></div>
+    <div style="flex:1;min-width:0;overflow:hidden">
+      <div class="bmi-bar-bg"><div class="bmi-bar-fill" id="bmiBar" style="width:0"></div></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);font-size:.52rem;color:var(--mu);margin-top:3px;text-align:center"><span>Under</span><span>Normal</span><span>Over</span><span>Obese</span></div>
+    </div>
+    <div id="bmiCat" style="font-size:.76rem;font-weight:700;min-width:52px;text-align:right;flex-shrink:0"></div>
+  </div>
+  <div class="btnrow"><button class="btnnext" onclick="goNext(1)">Continue →</button></div>
+</div></div>
+
+<!-- ══ STEP 2 ══ -->
+<div class="card" id="s2"><div class="card-inner">
+  <div class="ctitle">Your Daily Routine</div>
+  <div class="csub">Describe a typical day — sleep, movement, work and how long you sit. This reveals key health patterns.</div>
+
+  <div class="fg"><label>Hours of sleep per night</label>
+    <div class="rng"><div class="rrow"><input type="range" id="sleep" min="2" max="12" value="7" oninput="rv('sleep','sleepV','h')"/><div class="rval" id="sleepV">7h</div></div>
+    <div class="rlabels"><span>2h</span><span>7h ideal</span><span>12h</span></div></div>
+  </div>
+  <div class="fg"><label>Type of work / occupation</label>
+    <div class="opts" id="workType">
+      <div class="opt" onclick="so(this,'workType')"><span class="oi">💻</span><span class="ol">Desk / Office</span></div>
+      <div class="opt" onclick="so(this,'workType')"><span class="oi">🏭</span><span class="ol">Physical Labour</span></div>
+      <div class="opt" onclick="so(this,'workType')"><span class="oi">🎓</span><span class="ol">Student</span></div>
+      <div class="opt" onclick="so(this,'workType')"><span class="oi">🏠</span><span class="ol">Homemaker</span></div>
+    </div>
+  </div>
+  <div class="fg"><label>Total hours sitting per day</label>
+    <div class="rng"><div class="rrow"><input type="range" id="sitting" min="1" max="16" value="8" oninput="rv('sitting','sittingV','h')"/><div class="rval" id="sittingV">8h</div></div>
+    <div class="rlabels"><span>1h</span><span>8h</span><span>16h</span></div></div>
+  </div>
+  <div class="fg"><label>Exercise / physical activity frequency</label>
+    <div class="opts" id="exercise">
+      <div class="opt" onclick="so(this,'exercise')"><span class="oi">🏃</span><span class="ol">Daily</span></div>
+      <div class="opt" onclick="so(this,'exercise')"><span class="oi">🚶</span><span class="ol">3–5x/week</span></div>
+      <div class="opt" onclick="so(this,'exercise')"><span class="oi">🛋️</span><span class="ol">1–2x/week</span></div>
+      <div class="opt" onclick="so(this,'exercise')"><span class="oi">😴</span><span class="ol">Rarely/Never</span></div>
+    </div>
+  </div>
+  <div class="fg"><label>Daily water intake</label>
+    <div class="opts" id="water">
+      <div class="opt" onclick="so(this,'water')"><span class="oi">💧</span><span class="ol">Under 1L</span></div>
+      <div class="opt" onclick="so(this,'water')"><span class="oi">🥤</span><span class="ol">1–2 Litres</span></div>
+      <div class="opt" onclick="so(this,'water')"><span class="oi">🫙</span><span class="ol">2–3 Litres</span></div>
+      <div class="opt" onclick="so(this,'water')"><span class="oi">🌊</span><span class="ol">3L+</span></div>
+    </div>
+  </div>
+  <div class="fg"><label>Daily stress level (1=calm · 10=extreme)</label>
+    <div class="rng"><div class="rrow"><input type="range" id="stress" min="1" max="10" value="5" oninput="rv('stress','stressV','')"/><div class="rval" id="stressV">5</div></div>
+    <div class="rlabels"><span>1 calm</span><span>5 moderate</span><span>10 extreme</span></div></div>
+  </div>
+  <div class="btnrow"><button class="btnback" onclick="goBack(2)">← Back</button><button class="btnnext" onclick="goNext(2)">Continue →</button></div>
+</div></div>
+
+<!-- ══ STEP 3 ══ -->
+<div class="card" id="s3"><div class="card-inner">
+  <div class="ctitle">Habits & Lifestyle</div>
+  <div class="csub">Your habits directly determine which diseases you're likely to develop. Be honest — this is for your benefit.</div>
+
+  <div class="fg"><label>Smoking</label>
+    <div class="opts" id="smoking">
+      <div class="opt" onclick="so(this,'smoking')"><span class="oi">✅</span><span class="ol">Never Smoked</span></div>
+      <div class="opt" onclick="so(this,'smoking')"><span class="oi">🕒</span><span class="ol">Ex-Smoker</span></div>
+      <div class="opt" onclick="so(this,'smoking')"><span class="oi">🚬</span><span class="ol">Occasional</span></div>
+      <div class="opt" onclick="so(this,'smoking')"><span class="oi">💨</span><span class="ol">Daily Smoker</span></div>
+    </div>
+  </div>
+  <div class="fg"><label>Alcohol consumption</label>
+    <div class="opts" id="alcohol">
+      <div class="opt" onclick="so(this,'alcohol')"><span class="oi">🚫</span><span class="ol">None</span></div>
+      <div class="opt" onclick="so(this,'alcohol')"><span class="oi">🥂</span><span class="ol">Occasionally</span></div>
+      <div class="opt" onclick="so(this,'alcohol')"><span class="oi">🍺</span><span class="ol">Weekly</span></div>
+      <div class="opt" onclick="so(this,'alcohol')"><span class="oi">🍻</span><span class="ol">Daily</span></div>
+    </div>
+  </div>
+  <div class="fg"><label>Daily screen time (outside work)</label>
+    <div class="rng"><div class="rrow"><input type="range" id="screentime" min="0" max="12" value="4" oninput="rv('screentime','screentimeV','h')"/><div class="rval" id="screentimeV">4h</div></div>
+    <div class="rlabels"><span>0h</span><span>4h</span><span>12h+</span></div></div>
+  </div>
+  <div class="fg"><label>Junk / fast food frequency</label>
+    <div class="opts" id="junkfood">
+      <div class="opt" onclick="so(this,'junkfood')"><span class="oi">🥗</span><span class="ol">Rarely</span></div>
+      <div class="opt" onclick="so(this,'junkfood')"><span class="oi">🍔</span><span class="ol">1–2x/week</span></div>
+      <div class="opt" onclick="so(this,'junkfood')"><span class="oi">🍕</span><span class="ol">3–5x/week</span></div>
+      <div class="opt" onclick="so(this,'junkfood')"><span class="oi">🍟</span><span class="ol">Daily</span></div>
+    </div>
+  </div>
+  <div class="fg"><label>Regular medications?</label>
+    <div class="opts" id="meds" style="grid-template-columns:1fr 1fr">
+      <div class="opt" onclick="so(this,'meds')"><span class="oi">💊</span><span class="ol">Yes</span></div>
+      <div class="opt" onclick="so(this,'meds')"><span class="oi">🙅</span><span class="ol">No</span></div>
+    </div>
+  </div>
+  <div class="btnrow"><button class="btnback" onclick="goBack(3)">← Back</button><button class="btnnext" onclick="goNext(3)">Continue →</button></div>
+</div></div>
+
+<!-- ══ STEP 4 ══ -->
+<div class="card" id="s4"><div class="card-inner">
+  <div class="ctitle">Diet & Nutrition</div>
+  <div class="csub">What and when you eat has a huge impact on metabolic health, energy, and disease risk.</div>
+
+  <div class="fg"><label>Meals per day</label>
+    <div class="opts" id="meals">
+      <div class="opt" onclick="so(this,'meals')"><span class="oi">1️⃣</span><span class="ol">1 meal</span></div>
+      <div class="opt" onclick="so(this,'meals')"><span class="oi">2️⃣</span><span class="ol">2 meals</span></div>
+      <div class="opt" onclick="so(this,'meals')"><span class="oi">3️⃣</span><span class="ol">3 meals</span></div>
+      <div class="opt" onclick="so(this,'meals')"><span class="oi">🍽️</span><span class="ol">4+ meals</span></div>
+    </div>
+  </div>
+  <div class="fg"><label>Diet type</label>
+    <div class="opts" id="dietType">
+      <div class="opt" onclick="so(this,'dietType')"><span class="oi">🥬</span><span class="ol">Vegetarian</span></div>
+      <div class="opt" onclick="so(this,'dietType')"><span class="oi">🥩</span><span class="ol">Non-Veg</span></div>
+      <div class="opt" onclick="so(this,'dietType')"><span class="oi">🌿</span><span class="ol">Vegan</span></div>
+      <div class="opt" onclick="so(this,'dietType')"><span class="oi">🍱</span><span class="ol">Mixed</span></div>
+    </div>
+  </div>
+  <div class="fg"><label>Fruits & vegetables frequency</label>
+    <div class="opts" id="fruitveg">
+      <div class="opt" onclick="so(this,'fruitveg')"><span class="oi">🫐</span><span class="ol">Every day</span></div>
+      <div class="opt" onclick="so(this,'fruitveg')"><span class="oi">🍎</span><span class="ol">3–5x/week</span></div>
+      <div class="opt" onclick="so(this,'fruitveg')"><span class="oi">🥕</span><span class="ol">Rarely</span></div>
+      <div class="opt" onclick="so(this,'fruitveg')"><span class="oi">❌</span><span class="ol">Almost Never</span></div>
+    </div>
+  </div>
+  <div class="fg"><label>Skip breakfast?</label>
+    <div class="opts" id="breakfast" style="grid-template-columns:repeat(3,1fr)">
+      <div class="opt" onclick="so(this,'breakfast')"><span class="oi">☀️</span><span class="ol">Never</span></div>
+      <div class="opt" onclick="so(this,'breakfast')"><span class="oi">😐</span><span class="ol">Sometimes</span></div>
+      <div class="opt" onclick="so(this,'breakfast')"><span class="oi">🚫</span><span class="ol">Often</span></div>
+    </div>
+  </div>
+  <div class="fg"><label>Eat after 10pm?</label>
+    <div class="opts" id="lateeat" style="grid-template-columns:repeat(3,1fr)">
+      <div class="opt" onclick="so(this,'lateeat')"><span class="oi">🌙</span><span class="ol">Regularly</span></div>
+      <div class="opt" onclick="so(this,'lateeat')"><span class="oi">😐</span><span class="ol">Sometimes</span></div>
+      <div class="opt" onclick="so(this,'lateeat')"><span class="oi">✅</span><span class="ol">Rarely</span></div>
+    </div>
+  </div>
+  <div class="btnrow"><button class="btnback" onclick="goBack(4)">← Back</button><button class="btnnext" onclick="goNext(4)">Continue →</button></div>
+</div></div>
+
+<!-- ══ STEP 5 ══ -->
+<div class="card" id="s5"><div class="card-inner">
+  <div class="ctitle">Health & Family History</div>
+  <div class="csub">Your genetics and current symptoms are the most powerful predictors. Select everything that applies.</div>
+
+  <div class="fg"><label>Family history of diseases</label>
+    <div class="ctags" id="familyHistory">
+      <div class="ctag" onclick="tt(this)">🩸 Diabetes</div>
+      <div class="ctag" onclick="tt(this)">❤️ Heart Disease</div>
+      <div class="ctag" onclick="tt(this)">🦠 Cancer</div>
+      <div class="ctag" onclick="tt(this)">🔴 Hypertension</div>
+      <div class="ctag" onclick="tt(this)">🧠 Alzheimer's</div>
+      <div class="ctag" onclick="tt(this)">⚖️ Obesity</div>
+      <div class="ctag" onclick="tt(this)">🦴 Arthritis</div>
+      <div class="ctag" onclick="tt(this)">😰 Anxiety/Depression</div>
+    </div>
+  </div>
+
+  <div class="fg"><label>Currently experiencing? (select all)</label>
+    <div class="ctags" id="currentConditions">
+      <div class="ctag" onclick="tt(this)">😮‍💨 Shortness of Breath</div>
+      <div class="ctag" onclick="tt(this)">😴 Constant Fatigue</div>
+      <div class="ctag" onclick="tt(this)">🤕 Frequent Headaches</div>
+      <div class="ctag" onclick="tt(this)">📈 High Blood Pressure</div>
+      <div class="ctag" onclick="tt(this)">🍭 Blood Sugar Issues</div>
+      <div class="ctag" onclick="tt(this)">🦵 Joint Pain</div>
+      <div class="ctag" onclick="tt(this)">😟 Anxiety/Stress Disorder</div>
+      <div class="ctag" onclick="tt(this)">🏋️ Significant Weight Gain</div>
+    </div>
+  </div>
+
+  <div class="fg"><label>Doctor visit frequency</label>
+    <div class="opts" id="doctorVisit" style="grid-template-columns:repeat(3,1fr)">
+      <div class="opt" onclick="so(this,'doctorVisit')"><span class="oi">📅</span><span class="ol">Regular checkups</span></div>
+      <div class="opt" onclick="so(this,'doctorVisit')"><span class="oi">🤒</span><span class="ol">Only when sick</span></div>
+      <div class="opt" onclick="so(this,'doctorVisit')"><span class="oi">❓</span><span class="ol">Rarely/Never</span></div>
+    </div>
+  </div>
+
+  <!-- OTHER DISEASE INPUT -->
+  <div class="fg" style="margin-top:1rem">
+    <label>Do you have any other disease or condition?</label>
+    <div class="opts" id="hasOther" style="grid-template-columns:1fr 1fr">
+      <div class="opt" onclick="so(this,'hasOther');toggleOther(true)"><span class="oi">✅</span><span class="ol">Yes, I do</span></div>
+      <div class="opt" onclick="so(this,'hasOther');toggleOther(false)"><span class="oi">🙅</span><span class="ol">No</span></div>
+    </div>
+  </div>
+  <div class="other-disease-box" id="otherBox">
+    <div class="fg">
+      <label>🔬 Name of disease / condition</label>
+      <input type="text" id="otherName" placeholder="e.g. Thyroid, PCOS, Kidney Stone, Asthma..."/>
+    </div>
+    <div class="fg">
+      <label>📝 Describe your symptoms or situation</label>
+      <textarea id="otherDesc" placeholder="e.g. I was diagnosed 2 years ago, I take medication, I feel tired frequently, my doctor said..."></textarea>
+    </div>
+    <div class="fg">
+      <label>💊 Are you currently on treatment?</label>
+      <div class="opts" id="otherTreatment" style="grid-template-columns:repeat(3,1fr)">
+        <div class="opt" onclick="so(this,'otherTreatment')"><span class="oi">✅</span><span class="ol">Yes</span></div>
+        <div class="opt" onclick="so(this,'otherTreatment')"><span class="oi">🚫</span><span class="ol">No</span></div>
+        <div class="opt" onclick="so(this,'otherTreatment')"><span class="oi">🤔</span><span class="ol">Not Sure</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fg" style="margin-top:.8rem">
+    <label>Anything else to consider? (optional)</label>
+    <textarea id="extraNotes" placeholder="e.g. night shifts, irregular periods, slow recovery from illness..."></textarea>
+  </div>
+
+  <div class="btnrow">
+    <button class="btnback" onclick="goBack(5)">← Back</button>
+    <button class="btnnext" onclick="analyze()" style="background:var(--em);color:#080b0f">ANALYZE MY HEALTH →</button>
+  </div>
+</div></div>
+
+<!-- ══ LOADING ══ -->
+<div id="loadScr">
+  <div class="spin"></div>
+  <div class="lhead">ANALYZING</div>
+  <div class="lsub">AI EXPERT SYSTEM // PROCESSING YOUR PROFILE</div>
+  <div class="lsteps">
+    <div class="lstep" id="ls1">CALC_BMI . . . BODY_METRICS</div>
+    <div class="lstep" id="ls2">LOAD_KB . . . 6 DISEASE RULESETS</div>
+    <div class="lstep" id="ls3">INFERENCE_ENGINE . . . FORWARD_CHAIN</div>
+    <div class="lstep" id="ls4">RISK_SCORE . . . ALL CATEGORIES</div>
+    <div class="lstep" id="ls5">GEN_PLAN . . . BEHAVIOUR ANALYSIS</div>
+    <div class="lstep" id="ls6">PREP_REPORT . . . PDF RENDER</div>
+    <div class="lstep" id="ls7">BUILD_RECS . . . PERSONALISED</div>
+  </div>
+</div>
+
+<!-- ══ RESULTS ══ -->
+<div id="resScr">
+  <div class="rhead">
+  <div class="rhead-row">
+    <div>
+      <h2>YOUR <span>HEALTH</span> REPORT</h2>
+      <p id="rSub"></p>
+    </div>
+    <div class="rhead-tag" id="rDateTag"></div>
+  </div>
+</div>
+  <div class="score-card">
+    <div class="sgrid">
+      <div class="scirc">
+        <svg viewBox="0 0 110 110" width="110" height="110">
+          <circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="8"/>
+          <circle id="rCirc" cx="55" cy="55" r="46" fill="none" stroke="var(--teal)" stroke-width="8"
+            stroke-dasharray="289" stroke-dashoffset="289" stroke-linecap="round"
+            style="transition:stroke-dashoffset 1.5s ease"/>
+        </svg>
+        <div class="sinner"><div class="snum" id="ovNum">0%</div><div class="stiny">risk score</div></div>
+      </div>
+      <div class="sinfo">
+        <div class="sbadge" id="rBadge">—</div>
+        <h3 id="rTitle">Analyzing…</h3>
+        <div class="sdesc" id="rDesc"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sh">BMI Analysis</div>
+  <div class="bcard" id="bmiCard"></div>
+
+  <div class="sh">Disease Risk Breakdown</div>
+  <div class="dlist" id="dList"></div>
+
+  <div id="otherResSection"></div>
+
+  <div class="sh">Behaviours You Must Change</div>
+  <div class="bcard" id="behCard"></div>
+
+  <div class="sh">What You Should Start Doing</div>
+  <div id="doList"></div>
+
+  <div id="sufferSection"></div>
+  <div id="clinicSec"></div>
+  <div id="histSec"></div>
+
+  <!-- EXPORT BUTTONS -->
+  <div class="export-row">
+    <button class="ebtn ebtn-pdf" id="pdfBtn" onclick="genPDF()">Download PDF Report</button>
+    <button class="ebtn ebtn-csv" id="csvBtn" onclick="genCSV()">Export to Excel / CSV</button>
+  </div>
+
+  <button class="btnreset" onclick="resetAll()">↩ START NEW ANALYSIS</button>
+  <div class="disc">⚠ EDUCATIONAL AI EXPERT SYSTEM — NOT MEDICAL ADVICE // ALWAYS CONSULT A QUALIFIED PHYSICIAN</div>
+</div>
+
+</div><!-- /wrap -->
+
+<!-- ML Engine must load first (no DOM dependency) -->
+<script src="ml-engine.js"></script>
+<!-- Main app logic -->
+<script src="app.js"></script>
+</body>
+</html>

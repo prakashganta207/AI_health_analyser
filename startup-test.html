@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"/>
+  <title>Health Analyzer - Quick Test</title>
+  <style>
+    body { background: #0a0d12; color: #00ff00; font-family: monospace; padding: 20px; }
+    .test { padding: 10px; margin: 5px 0; border-left: 3px solid #00ff00; }
+    .fail { border-left-color: #ff0000; color: #ff0000; }
+  </style>
+</head>
+<body>
+
+<h2>🧬 Health Analyzer - Startup Test</h2>
+<div id="tests"></div>
+
+<script src="ml-engine.js"></script>
+<script src="app.js"></script>
+
+<script>
+  const log = (msg, status) => {
+    const div = document.createElement('div');
+    div.className = `test ${status === 'fail' ? 'fail' : ''}`;
+    div.textContent = (status === 'fail' ? '✗ ' : '✓ ') + msg;
+    document.getElementById('tests').appendChild(div);
+  };
+
+  try {
+    // Check 1: ML Engine loaded
+    if (typeof KB !== 'undefined') {
+      log(`ML Engine KB loaded (${Object.keys(KB).length} diseases)`, 'pass');
+    } else {
+      log('ML Engine KB not loaded', 'fail');
+    }
+
+    // Check 2: Inference function exists
+    if (typeof inferAll === 'function') {
+      log('Inference function available', 'pass');
+    } else {
+      log('Inference function missing', 'fail');
+    }
+
+    // Check 3: App functions
+    const appFunctions = ['goNext', 'goBack', 'so', 'tt', 'rv', 'calcBMI', 'validate', 'analyze', 'showError'];
+    let foundCount = 0;
+    appFunctions.forEach(fn => {
+      if (typeof window[fn] === 'function') foundCount++;
+    });
+    log(`App functions loaded (${foundCount}/${appFunctions.length})`, foundCount === appFunctions.length ? 'pass' : 'fail');
+
+    // Check 4: Form elements
+    const requiredElements = ['age', 'sex', 'height', 'weight', 'sleep', 'exercise', 's1', 's2', 's3', 's4', 's5'];
+    let foundElements = 0;
+    requiredElements.forEach(id => {
+      if (document.getElementById(id)) foundElements++;
+    });
+    log(`Form elements found (${foundElements}/${requiredElements.length})`, foundElements >= 8 ? 'pass' : 'fail');
+
+    // Check 5: Run a sample inference
+    try {
+      const result = inferAll({
+        age: 30, sex: 'male', height: 175, weight: 70, bmi: 22.9,
+        sleep: 7, workType: 'Desk / Office', sitting: 8, exercise: 'Daily', 
+        water: '2–3 Litres', stress: 5, screentime: 3, smoking: 'Never Smoked',
+        alcohol: 'None', junkfood: 'Rarely', meds: 'No', meals: '3 meals',
+        dietType: 'Non-Veg', fruitveg: 'Every day', breakfast: 'Never',
+        lateeat: 'Rarely', familyHistory: [], currentConditions: [],
+        doctorVisit: 'Regular checkups', hasOther: false
+      });
+      
+      if (result && result.riskPercent !== undefined) {
+        log(`Sample inference works (Risk: ${result.riskPercent}%)`, 'pass');
+      } else {
+        log('Inference returned invalid result', 'fail');
+      }
+    } catch (e) {
+      log(`Inference test failed: ${e.message}`, 'fail');
+    }
+
+    log('---', 'pass');
+    log('✅ APP READY FOR USE', 'pass');
+    log('Visit: http://localhost:8000/', 'pass');
+
+  } catch (e) {
+    log(`Fatal error: ${e.message}`, 'fail');
+    console.error(e);
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Health Analyzer - Diagnostic</title>
+    <style>
+        body { font-family: monospace; background: #0a0f1e; color: #39ff6e; padding: 20px; }
+        .section { background: #1a1f3a; padding: 15px; margin: 10px 0; border-left: 3px solid #39ff6e; }
+        .pass { color: #39ff6e; }
+        .fail { color: #ff3b3b; }
+        .warn { color: #c9a84c; }
+        pre { background: #0a0f1e; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+<h1>🔬 AI Health Analyzer - Diagnostic Report</h1>
+
+<div class="section">
+    <h2>1️⃣ JavaScript Files Loading</h2>
+    <div id="files-status"></div>
+</div>
+
+<div class="section">
+    <h2>2️⃣ Global Functions Check</h2>
+    <div id="functions-status"></div>
+</div>
+
+<div class="section">
+    <h2>3️⃣ DOM Elements Check</h2>
+    <div id="dom-status"></div>
+</div>
+
+<div class="section">
+    <h2>4️⃣ ML Engine Test</h2>
+    <div id="ml-status"></div>
+</div>
+
+<div class="section">
+    <h2>5️⃣ App Logic Test</h2>
+    <div id="app-status"></div>
+</div>
+
+<script src="ml-engine.js"></script>
+<script src="app.js"></script>
+
+<script>
+function test() {
+    let results = {};
+    
+    // Test 1: Files
+    results.files = [];
+    if (typeof inferAll !== 'undefined') results.files.push('<span class="pass">✅ ml-engine.js loaded</span>');
+    else results.files.push('<span class="fail">❌ ml-engine.js NOT loaded</span>');
+    
+    if (typeof analyze !== 'undefined') results.files.push('<span class="pass">✅ app.js loaded</span>');
+    else results.files.push('<span class="fail">❌ app.js NOT loaded</span>');
+    
+    // Test 2: Functions
+    results.functions = [];
+    const appFuncs = ['sc2h', 'h2r', 'rlevel', 'analyze', 'buildResults', 'genPDF', 'genCSV', 'validate', 'calculateBMI'];
+    appFuncs.forEach(f => {
+        if (typeof window[f] === 'function') {
+            results.functions.push(`<span class="pass">✅ ${f}()</span>`);
+        } else {
+            results.functions.push(`<span class="fail">❌ ${f}() NOT found</span>`);
+        }
+    });
+    
+    // Test 3: DOM
+    results.dom = [];
+    const domIds = ['loadScr', 'resScr', 'wrap', 'ovNum', 'rBadge', 'dList', 'behCard', 'doList'];
+    domIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) results.dom.push(`<span class="pass">✅ #${id}</span>`);
+        else results.dom.push(`<span class="fail">❌ #${id} NOT found</span>`);
+    });
+    
+    // Test 4: ML Engine
+    results.ml = [];
+    try {
+        const testData = {
+            age: 35, sex: 'M', height: 170, weight: 70, bmi: 24.2,
+            sleep: 7, sitting: 8, stress: 5, screentime: 4,
+            workType: 'Office', exercise: '3–4x/week', water: '2–3 Litres',
+            smoking: 'Never', alcohol: 'None', junkfood: 'Rarely', meds: 'No',
+            meals: '3 meals', dietType: 'Mixed', fruitveg: '3–5x/week',
+            breakfast: 'Never', lateeat: 'Sometimes', doctorVisit: 'Regularly',
+            fh: [], cc: [], hasOther: 'No', otherName: '', otherTreatment: ''
+        };
+        
+        const result = inferAll(testData);
+        if (result && typeof result === 'object') {
+            results.ml.push('<span class="pass">✅ inferAll() runs without error</span>');
+            results.ml.push(`<span class="pass">✅ Returns object with ${Object.keys(result).length} diseases</span>`);
+            Object.entries(result).forEach(([key, val]) => {
+                const score = val.score || val.riskPercent || 0;
+                results.ml.push(`   📊 ${key}: ${Math.round(score)}%`);
+            });
+        } else {
+            results.ml.push('<span class="fail">❌ inferAll() returned invalid result</span>');
+        }
+    } catch(e) {
+        results.ml.push(`<span class="fail">❌ inferAll() error: ${e.message}</span>`);
+    }
+    
+    // Test 5: Color Functions
+    results.app = [];
+    try {
+        const color1 = sc2h(30);
+        const color2 = sc2h(60);
+        const rgb = h2r(color1);
+        const level = rlevel(50);
+        
+        results.app.push(`<span class="pass">✅ sc2h(30) = ${color1}</span>`);
+        results.app.push(`<span class="pass">✅ sc2h(60) = ${color2}</span>`);
+        results.app.push(`<span class="pass">✅ h2r('${color1}') = rgb(${rgb})</span>`);
+        results.app.push(`<span class="pass">✅ rlevel(50) = ${level.l}</span>`);
+    } catch(e) {
+        results.app.push(`<span class="fail">❌ Color function error: ${e.message}</span>`);
+    }
+    
+    // Display results
+    document.getElementById('files-status').innerHTML = results.files.join('<br>');
+    document.getElementById('functions-status').innerHTML = results.functions.join('<br>');
+    document.getElementById('dom-status').innerHTML = results.dom.join('<br>');
+    document.getElementById('ml-status').innerHTML = results.ml.join('<br>');
+    document.getElementById('app-status').innerHTML = results.app.join('<br>');
+}
+
+test();
+</script>
+</body>
+</html>

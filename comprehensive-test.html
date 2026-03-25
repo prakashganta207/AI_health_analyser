@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Health Analyzer - Comprehensive Testing</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f0f0f0; }
+    .test { background: white; margin: 10px 0; padding: 15px; border-radius: 5px; }
+    .pass { color: green; font-weight: bold; }
+    .fail { color: red; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #4CAF50; color: white; }
+  </style>
+  <script src="ml-engine.js"></script>
+</head>
+<body>
+  <h1>AI Health Analyzer - Comprehensive Test Suite</h1>
+  <div id="results"></div>
+
+  <script>
+    const tests = [];
+    const resultsDiv = document.getElementById('results');
+
+    function log(testName, passed, message) {
+      const status = passed ? '<span class="pass">✓ PASS</span>' : '<span class="fail">✗ FAIL</span>';
+      const html = `
+        <div class="test">
+          <strong>${testName}</strong>: ${status}
+          <p>${message}</p>
+        </div>
+      `;
+      resultsDiv.innerHTML += html;
+      tests.push({ testName, passed, message });
+    }
+
+    // TEST 1: Check if inferAll function exists
+    try {
+      if (typeof inferAll === 'function') {
+        log('ML Engine Import', true, 'inferAll function is defined and accessible');
+      } else {
+        log('ML Engine Import', false, 'inferAll function not found');
+      }
+    } catch (e) {
+      log('ML Engine Import', false, e.message);
+    }
+
+    // TEST 2: Check if getRiskLevel function works
+    try {
+      const levels = [
+        { score: 15, expected: 'Low' },
+        { score: 45, expected: 'Moderate' },
+        { score: 70, expected: 'High' },
+        { score: 90, expected: 'Very High' }
+      ];
+      let allCorrect = true;
+      levels.forEach(l => {
+        const result = getRiskLevel(l.score);
+        if (result !== l.expected) allCorrect = false;
+      });
+      log('Risk Level Classification', allCorrect, 'All risk levels classified correctly');
+    } catch (e) {
+      log('Risk Level Classification', false, e.message);
+    }
+
+    // TEST 3: Test with a high-risk profile
+    try {
+      const highRiskUser = {
+        age: 55, sex: "male", height: 170, weight: 95, bmi: 32.8,
+        sleep: 5, workType: "Desk / Office", sitting: 12, exercise: "Rarely/Never",
+        water: "Under 1L", stress: 9, screentime: 8, smoking: "Daily Smoker",
+        alcohol: "Daily", junkfood: "Daily", meds: "Yes",
+        meals: "2 meals", dietType: "Mixed", fruitveg: "Almost Never",
+        breakfast: "Often", lateeating: "Regularly",
+        familyHistory: ["Diabetes", "Heart Disease", "Hypertension"],
+        currentConditions: ["High Blood Pressure", "Blood Sugar Issues"],
+        doctorVisit: "Rarely/Never", hasOther: false, otherName: "", 
+        otherDesc: "", otherTreatment: "", extraNotes: ""
+      };
+
+      const results = inferAll(highRiskUser);
+      
+      // Check if all diseases are evaluated
+      const diseases = ['diabetes', 'heart', 'hypertension', 'obesity', 'anxiety', 'liver'];
+      let allDiseasesPresent = diseases.every(d => results[d] !== undefined);
+      
+      if (allDiseasesPresent) {
+        const avgRisk = Object.values(results).reduce((sum, r) => sum + r.riskPercent, 0) / 6;
+        log('High Risk User Test', avgRisk > 50, 
+          `High risk user scored ${Math.round(avgRisk)}% average risk (expected > 50%)`);
+      } else {
+        log('High Risk User Test', false, 'Not all diseases were evaluated');
+      }
+    } catch (e) {
+      log('High Risk User Test', false, e.message);
+    }
+
+    // TEST 4: Test with a low-risk profile
+    try {
+      const lowRiskUser = {
+        age: 28, sex: "female", height: 165, weight: 58, bmi: 21.3,
+        sleep: 8, workType: "Desk / Office", sitting: 6, exercise: "Daily",
+        water: "2–3 Litres", stress: 3, screentime: 3, smoking: "Never Smoked",
+        alcohol: "None", junkfood: "Rarely", meds: "No",
+        meals: "3 meals", dietType: "Mixed", fruitveg: "Every day",
+        breakfast: "Never", lateeating: "Rarely",
+        familyHistory: [], currentConditions: [],
+        doctorVisit: "Regular checkups", hasOther: false, otherName: "",
+        otherDesc: "", otherTreatment: "", extraNotes: ""
+      };
+
+      const results = inferAll(lowRiskUser);
+      const avgRisk = Object.values(results).reduce((sum, r) => sum + r.riskPercent, 0) / 6;
+      
+      log('Low Risk User Test', avgRisk < 30,
+        `Low risk user scored ${Math.round(avgRisk)}% average risk (expected < 30%)`);
+    } catch (e) {
+      log('Low Risk User Test', false, e.message);
+    }
+
+    // TEST 5: Test condition evaluation
+    try {
+      const testData = {
+        bmi: 28, age: 45, exercise: "1–2x/week", smoking: "Daily Smoker",
+        alcohol: "Weekly", junkfood: "3–5x/week", sleep: 5, stress: 8,
+        screentime: 7, water: "Under 1L", work: "Desk / Office",
+        sitting: 10, doctor: "Rarely/Never", fruitveg: "Almost Never"
+      };
+
+      // Create userData object with all necessary fields for condition evaluation
+      const userData = {
+        bmi: 28, age: 45, exercise: "1–2x/week", smoking: "Daily Smoker",
+        alcohol: "Weekly", junkfood: "3–5x/week", sleep: 5, stress: 8,
+        screentime: 7, water: "Under 1L", workType: "Desk / Office",
+        sitting: 10, doctorVisit: "Rarely/Never", fruitveg: "Almost Never",
+        meals: "3 meals", breakfast: "Never", lateeating: "Sometimes",
+        familyHistory: [], currentConditions: []
+      };
+
+      const result = inferAll(userData);
+      const hasData = Object.keys(result).length === 6;
+      
+      log('ML Engine Evaluation', hasData,
+        `Engine evaluated ${Object.keys(result).length} diseases`);
+    } catch (e) {
+      log('ML Engine Evaluation', false, e.message);
+    }
+
+    // TEST 6: Test Edge Cases
+    try {
+      const extremelyLowBMI = { ...{
+        age: 25, sex: "male", height: 180, weight: 50, bmi: 15.4,
+        sleep: 8, workType: "Student", sitting: 3, exercise: "Daily",
+        water: "3L+", stress: 2, screentime: 2, smoking: "Never Smoked",
+        alcohol: "None", junkfood: "Rarely", meds: "No",
+        meals: "3 meals", dietType: "Mixed", fruitveg: "Every day",
+        breakfast: "Never", lateeating: "Rarely",
+        familyHistory: [], currentConditions: [],
+        doctorVisit: "Regular checkups", hasOther: false,
+        otherName: "", otherDesc: "", otherTreatment: "", extraNotes: ""
+      }};
+
+      const result = inferAll(extremelyLowBMI);
+      log('Edge Case - Underweight', true,
+        'Engine handled underweight BMI (15.4) without errors');
+    } catch (e) {
+      log('Edge Case - Underweight', false, e.message);
+    }
+
+    // TEST 7: Verify Risk Thresholds
+    try {
+      const KB_check = Object.keys(KB).length === 6;
+      const diseasesCount = ['diabetes', 'heart', 'hypertension', 'obesity', 'anxiety', 'liver']
+        .every(d => KB[d] !== undefined);
+
+      log('Knowledge Base Structure', KB_check && diseasesCount,
+        `KB contains all 6 diseases: ${Object.keys(KB).join(', ')}`);
+    } catch (e) {
+      log('Knowledge Base Structure', false, e.message);
+    }
+
+    // Summary
+    setTimeout(() => {
+      const passed = tests.filter(t => t.passed).length;
+      const total = tests.length;
+      const summary = `
+        <div class="test" style="background: ${passed === total ? '#90EE90' : '#FFB6C1'}">
+          <h2>Test Summary</h2>
+          <p><strong>${passed}/${total} tests passed</strong></p>
+          ${passed === total ? 
+            '<p style="color: green; font-weight: bold;">✓ All tests passed! App is ready for use.</p>' :
+            '<p style="color: red;">✗ Some tests failed. Check details above.</p>'}
+        </div>
+      `;
+      resultsDiv.innerHTML += summary;
+    }, 500);
+  </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Health Analyzer - Test Suite</title>
+  <script src="ml-engine.js"></script>
+</head>
+<body>
+  <h1>AI Health Analyzer - Test Suite</h1>
+  <div id="results"></div>
+  
+  <script>
+    // Test 1: High Risk User
+    const testUser1 = {
+      age: 55,
+      sex: "male",
+      height: 170,
+      weight: 95,
+      bmi: 32.8,
+      sleep: 5,
+      workType: "Desk / Office",
+      sitting: 12,
+      exercise: "Rarely/Never",
+      water: "Under 1L",
+      stress: 9,
+      screentime: 8,
+      smoking: "Daily Smoker",
+      alcohol: "Daily",
+      junkfood: "Daily",
+      meds: "Yes",
+      meals: "2 meals",
+      dietType: "Mixed",
+      fruitveg: "Almost Never",
+      breakfast: "Often",
+      lateeating: "Regularly",
+      familyHistory: ["Diabetes", "Heart Disease", "Hypertension"],
+      currentConditions: ["High Blood Pressure", "Blood Sugar Issues"],
+      doctorVisit: "Rarely/Never",
+      hasOther: true,
+      otherName: "PCOS",
+      otherDesc: "Diagnosed 3 years ago",
+      otherTreatment: "Yes",
+      extraNotes: "Night shifts"
+    };
+
+    // Test 2: Low Risk User
+    const testUser2 = {
+      age: 28,
+      sex: "female",
+      height: 165,
+      weight: 58,
+      bmi: 21.3,
+      sleep: 8,
+      workType: "Desk / Office",
+      sitting: 6,
+      exercise: "Daily",
+      water: "2–3 Litres",
+      stress: 3,
+      screentime: 3,
+      smoking: "Never Smoked",
+      alcohol: "None",
+      junkfood: "Rarely",
+      meds: "No",
+      meals: "3 meals",
+      dietType: "Mixed",
+      fruitveg: "Every day",
+      breakfast: "Never",
+      lateeating: "Rarely",
+      familyHistory: [],
+      currentConditions: [],
+      doctorVisit: "Regular checkups",
+      hasOther: false,
+      otherName: "",
+      otherDesc: "",
+      otherTreatment: "",
+      extraNotes: ""
+    };
+
+    function runTests() {
+      const results = [];
+      
+      // Test 1
+      console.log("=== TEST 1: High Risk User ===");
+      const result1 = inferAll(testUser1);
+      results.push({
+        test: "High Risk User (55yo, heavy smoker, sedentary)",
+        diseases: result1
+      });
+      displayResults(result1);
+
+      // Test 2
+      console.log("\n=== TEST 2: Low Risk User ===");
+      const result2 = inferAll(testUser2);
+      results.push({
+        test: "Low Risk User (28yo, exercises daily, healthy habits)",
+        diseases: result2
+      });
+      displayResults(result2);
+
+      return results;
+    }
+
+    function displayResults(results) {
+      let html = "<h2>Disease Risk Results</h2>";
+      html += "<table border='1' cellpadding='10'>";
+      html += "<tr><th>Disease</th><th>Score</th><th>Risk %</th><th>Risk Level</th><th>Matched Rules</th></tr>";
+      
+      for (const [disease, data] of Object.entries(results)) {
+        const ruleCount = data.matchedRules ? data.matchedRules.length : 0;
+        html += `<tr>
+          <td><strong>${disease}</strong></td>
+          <td>${data.score}</td>
+          <td>${data.riskPercent}%</td>
+          <td><strong style="color: ${data.riskLevel === 'Low' ? 'green' : data.riskLevel === 'Moderate' ? 'orange' : 'red'}">${data.riskLevel}</strong></td>
+          <td>${ruleCount} rules triggered</td>
+        </tr>`;
+      }
+      html += "</table>";
+      document.getElementById('results').innerHTML += html + "<hr>";
+    }
+
+    // Run tests
+    runTests();
+  </script>
+</body>
+</html>

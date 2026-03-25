@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Test</title>
+</head>
+<body>
+    <h1>Testing App Load...</h1>
+    <div id="test-results"></div>
+    
+    <script src="ml-engine.js"></script>
+    <script src="app.js"></script>
+    
+    <script>
+        const results = document.getElementById('test-results');
+        const tests = [];
+        
+        // Test 1: Check if ML engine loaded
+        try {
+            if (typeof inferAll === 'function') {
+                tests.push('✅ inferAll function exists');
+            } else {
+                tests.push('❌ inferAll function NOT found');
+            }
+        } catch(e) {
+            tests.push('❌ Error checking inferAll: ' + e.message);
+        }
+        
+        // Test 2: Check color functions
+        try {
+            if (typeof sc2h === 'function' && typeof h2r === 'function' && typeof rlevel === 'function') {
+                tests.push('✅ All color functions exist (sc2h, h2r, rlevel)');
+                const color = sc2h(50);
+                tests.push('✅ sc2h(50) returns: ' + color);
+                const rgb = h2r(color);
+                tests.push('✅ h2r() returns: ' + rgb);
+                const level = rlevel(50);
+                tests.push('✅ rlevel(50) returns: ' + JSON.stringify(level));
+            } else {
+                tests.push('❌ Missing color functions');
+            }
+        } catch(e) {
+            tests.push('❌ Error testing color functions: ' + e.message);
+        }
+        
+        // Test 3: Check analyze function
+        try {
+            if (typeof analyze === 'function') {
+                tests.push('✅ analyze function exists');
+            } else {
+                tests.push('❌ analyze function NOT found');
+            }
+        } catch(e) {
+            tests.push('❌ Error checking analyze: ' + e.message);
+        }
+        
+        // Test 4: Check buildResults function
+        try {
+            if (typeof buildResults === 'function') {
+                tests.push('✅ buildResults function exists');
+            } else {
+                tests.push('❌ buildResults function NOT found');
+            }
+        } catch(e) {
+            tests.push('❌ Error checking buildResults: ' + e.message);
+        }
+        
+        // Display results
+        results.innerHTML = '<pre>' + tests.join('\n') + '</pre>';
+        console.log(tests);
+    </script>
+</body>
+</html>
